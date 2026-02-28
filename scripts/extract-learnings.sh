@@ -2,30 +2,30 @@
 set -euo pipefail
 # Usage: extract-learnings.sh [--context "description of completed work"] [--outcome success|partial|failure]
 # Prints extraction prompts for the agent to fill in, then calls store-insight.sh
-# This is the orchestration entry point for the compound-learning skill
+
+SCRIPT_DIR="$(cd -P -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
+# shellcheck source=./paths.sh
+source "${SCRIPT_DIR}/paths.sh"
 
 CONTEXT=""
 OUTCOME="success"
-SCRIPTS_DIR="${HOME}/.openclaw/learnings/scripts"
+SCRIPTS_DIR="$(compound_scripts_dir)"
 
-# ── Argument parsing ──────────────────────────────────────────────────────────
 while [[ $# -gt 0 ]]; do
-  case "$1" in
-    --context) CONTEXT="$2"; shift 2 ;;
-    --outcome) OUTCOME="$2"; shift 2 ;;
-    *) echo "Unknown argument: $1" >&2; exit 1 ;;
-  esac
+    case "$1" in
+        --context) CONTEXT="$2"; shift 2 ;;
+        --outcome) OUTCOME="$2"; shift 2 ;;
+        *) echo "Unknown argument: $1" >&2; exit 1 ;;
+    esac
 done
 
-# ── Validate outcome ──────────────────────────────────────────────────────────
 case "$OUTCOME" in
-  success|partial|failure) ;;
-  *) echo "Error: --outcome must be one of: success, partial, failure" >&2; exit 1 ;;
+    success|partial|failure) ;;
+    *) echo "Error: --outcome must be one of: success, partial, failure" >&2; exit 1 ;;
 esac
 
 CONTEXT="${CONTEXT:-[no context provided — describe the completed work]}"
 
-# ── Print extraction prompt ───────────────────────────────────────────────────
 cat << PROMPT
 === COMPOUND LEARNING EXTRACTION ===
 Context: ${CONTEXT}
@@ -62,7 +62,6 @@ Aim for 2-5 insights — quality over quantity.
 ────────────────────────────────────────
 PROMPT
 
-# Failure/partial-specific prompt
 if [[ "$OUTCOME" == "failure" || "$OUTCOME" == "partial" ]]; then
 cat << FAILURE_PROMPT
 4. FAILURE: What went wrong and how to prevent it?

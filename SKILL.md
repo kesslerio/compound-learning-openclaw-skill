@@ -8,6 +8,24 @@ metadata: {"openclaw":{"emoji":"🧠"}}
 
 Use this skill to turn completed work into reusable knowledge. The goal is simple: make future work faster and better by storing concrete, searchable lessons.
 
+## Setup
+
+Canonical script location:
+
+```bash
+SKILL_DIR="$HOME/.openclaw/skills/compound-learning-openclaw-skill"
+```
+
+Optional compatibility wrappers for legacy callers:
+
+```bash
+bash "$SKILL_DIR/scripts/install-compat.sh"
+```
+
+Environment overrides:
+- `COMPOUND_LEARNINGS_DIR` (default `~/.openclaw/learnings`)
+- `COMPOUND_LEARNINGS_SCRIPTS_DIR` (optional script path override)
+
 ## When to Trigger
 
 Trigger after any meaningful output:
@@ -49,7 +67,9 @@ cat > /tmp/insight-body.md << 'EOF'
 [Optional related files]
 EOF
 
-bash ~/.openclaw/learnings/scripts/store-insight.sh \
+SKILL_DIR="$HOME/.openclaw/skills/compound-learning-openclaw-skill"
+
+bash "$SKILL_DIR/scripts/store-insight.sh" \
   --type pattern \
   --category operations \
   --task "Release deploy with rollback drills" \
@@ -60,12 +80,20 @@ bash ~/.openclaw/learnings/scripts/store-insight.sh \
   --content-file /tmp/insight-body.md
 ```
 
+Optional strict duplicate protection:
+
+```bash
+bash "$SKILL_DIR/scripts/store-insight.sh" ... --reject-duplicates
+```
+
 ## Search Before Similar Work
 
 ```bash
-bash ~/.openclaw/learnings/scripts/search-learnings.sh release
-bash ~/.openclaw/learnings/scripts/search-learnings.sh --category code --type failure test-flake
-bash ~/.openclaw/learnings/scripts/search-learnings.sh --limit 10
+SKILL_DIR="$HOME/.openclaw/skills/compound-learning-openclaw-skill"
+
+bash "$SKILL_DIR/scripts/search-learnings.sh" release
+bash "$SKILL_DIR/scripts/search-learnings.sh" --category code --type failure test-flake
+bash "$SKILL_DIR/scripts/search-learnings.sh" --limit 10
 ```
 
 ## Anti-Patterns
@@ -82,5 +110,6 @@ bash ~/.openclaw/learnings/scripts/search-learnings.sh --limit 10
 | `extract-learnings.sh` | Prompt scaffold for extracting insights |
 | `store-insight.sh` | Persist one insight file and update index |
 | `search-learnings.sh` | Search insights by keyword/category/type |
+| `install-compat.sh` | Create/update legacy wrapper path symlinks |
 
 See `references/insight-format.md` for file schema and examples.
