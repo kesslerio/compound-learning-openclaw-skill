@@ -143,4 +143,8 @@ teardown() {
     [ -L "${HOME}/.openclaw/learnings/scripts/store-insight.sh" ]
     [ -L "${HOME}/.openclaw/learnings/scripts/search-learnings.sh" ]
     [ -L "${HOME}/.openclaw/learnings/scripts/extract-learnings.sh" ]
+
+    run bash "${HOME}/.openclaw/learnings/scripts/search-learnings.sh" --limit 1
+    [ "$status" -eq 0 ]
+    [[ "$output" == *"No learnings found."* ]]
 }

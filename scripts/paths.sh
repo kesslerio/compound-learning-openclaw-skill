@@ -1,6 +1,20 @@
 #!/usr/bin/env bash
 # Shared path resolution helpers for compound-learning scripts.
 
+compound_resolve_script_dir() {
+    local source
+    source="${BASH_SOURCE[1]}"
+
+    while [[ -L "$source" ]]; do
+        local dir
+        dir="$(cd -P -- "$(dirname -- "$source")" && pwd)"
+        source="$(readlink -- "$source")"
+        [[ "$source" != /* ]] && source="${dir}/${source}"
+    done
+
+    cd -P -- "$(dirname -- "$source")" && pwd
+}
+
 compound_learnings_dir() {
     printf '%s\n' "${COMPOUND_LEARNINGS_DIR:-${HOME}/.openclaw/learnings}"
 }
@@ -10,12 +24,7 @@ compound_legacy_scripts_dir() {
 }
 
 compound_local_scripts_dir() {
-    local source
-    source="${BASH_SOURCE[0]}"
-    while [[ -L "$source" ]]; do
-        source="$(readlink "$source")"
-    done
-    (cd -P -- "$(dirname -- "$source")" && pwd)
+    compound_resolve_script_dir
 }
 
 compound_scripts_dir() {

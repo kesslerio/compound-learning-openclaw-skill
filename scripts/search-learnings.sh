@@ -3,7 +3,18 @@ set -euo pipefail
 # Usage: search-learnings.sh [KEYWORD...] [--category CAT] [--type TYPE] [--limit N]
 # Searches COMPOUND_LEARNINGS_DIR by keyword/tag/category
 
-SCRIPT_DIR="$(cd -P -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
+resolve_script_dir() {
+    local source dir
+    source="${BASH_SOURCE[0]}"
+    while [[ -L "$source" ]]; do
+        dir="$(cd -P -- "$(dirname -- "$source")" && pwd)"
+        source="$(readlink -- "$source")"
+        [[ "$source" != /* ]] && source="${dir}/${source}"
+    done
+    cd -P -- "$(dirname -- "$source")" && pwd
+}
+
+SCRIPT_DIR="$(resolve_script_dir)"
 # shellcheck source=./paths.sh
 source "${SCRIPT_DIR}/paths.sh"
 
